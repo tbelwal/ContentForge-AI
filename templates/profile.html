@@ -4,8 +4,125 @@
 
 <h2>Business Profile</h2>
 
-<p>
-Coming tomorrow...
-</p>
+<form method="post">
+
+    <div class="mb-3">
+        <label class="form-label">
+            Business Name
+        </label>
+
+        <input
+            type="text"
+            name="business_name"
+            class="form-control"
+            required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">
+            Industry
+        </label>
+
+        <input
+            type="text"
+            name="industry"
+            class="form-control"
+            required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">
+            Target Audience
+        </label>
+
+        <textarea
+            name="target_audience"
+            class="form-control"
+            required>
+        </textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">
+            Brand Voice
+        </label>
+
+        <select
+            name="brand_voice"
+            class="form-control">
+
+            <option>Professional</option>
+            <option>Friendly</option>
+            <option>Playful</option>
+            <option>Authoritative</option>
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">
+            Primary Goal
+        </label>
+
+        <select
+            name="primary_goal"
+            class="form-control">
+
+            <option>Lead Generation</option>
+            <option>Brand Awareness</option>
+            <option>Sales</option>
+            <option>Community Building</option>
+
+        </select>
+    </div>
+
+    <button
+        class="btn btn-primary">
+
+        Save Profile
+
+    </button>
+
+</form>
+
+<hr>
+
+<h3>Saved Profiles</h3>
+
+<ul>
+
+{% for profile in profiles %}
+
+<li>
+
+<strong>{{ profile[1] }}</strong>
+
+<br>
+
+Industry:
+{{ profile[2] }}
+
+<br>
+
+Audience:
+{{ profile[3] }}
+
+<br>
+
+Voice:
+{{ profile[4] }}
+
+<br>
+
+Goal:
+{{ profile[5] }}
+
+</li>
+
+<hr>
+
+{% endfor %}
+
+</ul>
 
 {% endblock %}
