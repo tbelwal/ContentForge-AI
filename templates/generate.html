@@ -4,8 +4,85 @@
 
 <h2>Generate Content</h2>
 
-<p>
-Coming soon...
-</p>
+<div class="alert alert-info">
+
+    Generating content for:
+
+    <strong>{{ profile[1] }}</strong>
+
+    ({{ profile[2] }})
+
+</div>
+
+<form method="post">
+
+    <div class="mb-3">
+
+        <label class="form-label">
+            Platform
+        </label>
+
+        <select
+            name="platform"
+            class="form-control">
+
+            <option>Instagram</option>
+            <option>Facebook</option>
+            <option>LinkedIn</option>
+            <option>X</option>
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label class="form-label">
+            Content Type
+        </label>
+
+        <select
+            name="content_type"
+            class="form-control">
+
+            <option>Educational</option>
+            <option>Promotional</option>
+            <option>Storytelling</option>
+            <option>Testimonial</option>
+            <option>Tips</option>
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label class="form-label">
+            Topic
+        </label>
+
+        <input
+            type="text"
+            name="topic"
+            class="form-control"
+            required>
+
+    </div>
+
+    <button class="btn btn-primary">
+        Generate
+    </button>
+
+</form>
+
+{% if content %}
+
+<hr>
+
+<h3>Generated Content</h3>
+
+<pre>{{ content }}</pre>
+
+{% endif %}
 
 {% endblock %}

@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block body %}
+
+<h2>Content History</h2>
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        <h5>{{ profile[1] }}</h5>
+
+        <p>
+            <strong>Industry:</strong>
+            {{ profile[2] }}
+        </p>
+
+        <p>
+            <strong>Audience:</strong>
+            {{ profile[3] }}
+        </p>
+
+        <p>
+            <strong>Voice:</strong>
+            {{ profile[4] }}
+        </p>
+
+        <p>
+            <strong>Goal:</strong>
+            {{ profile[5] }}
+        </p>
+
+    </div>
+
+</div>
+
+{% if content_history %}
+
+    {% for item in content_history %}
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <h5>{{ item[4] }}</h5>
+
+            <p>
+                <strong>{{ item[3] }}</strong>
+                •
+                {{ item[2] }}
+            </p>
+
+            <p>
+                {{ item[6] }}
+            </p>
+
+            <small class="text-muted">
+                Generated on {{ item[7] }}
+            </small>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="alert alert-info">
+        No content has been generated yet.
+    </div>
+
+{% endif %}
+
+{% endblock %}

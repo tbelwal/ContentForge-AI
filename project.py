@@ -1,5 +1,11 @@
 from flask import Flask, render_template, request, redirect
 import sqlite3
+from services.content_generator import (
+    validate_platform,
+    validate_content_type,
+    build_prompt,
+    generate_content,
+)
 
 app = Flask(__name__)
 
@@ -30,7 +36,27 @@ def init_db():
 
         )
     """)
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS generated_content (
 
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        profile_id INTEGER NOT NULL,
+
+        platform TEXT NOT NULL,
+
+        content_type TEXT NOT NULL,
+
+        topic TEXT NOT NULL,
+
+        prompt TEXT NOT NULL,
+
+        generated_content TEXT NOT NULL,
+
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+    )
+""")
     conn.commit()
     conn.close()
 
@@ -76,6 +102,59 @@ def load_profiles():
     return profiles
 
 
+def get_active_profile():  # Get the active profile from the DB
+
+    profiles = load_profiles()
+
+    if not profiles:
+        return None
+
+    return profiles[0]
+
+
+def save_generated_content(profile_id, platform, content_type, topic, prompt, content):
+
+    conn = sqlite3.connect("contentforge.db")
+
+    conn.execute(
+        """
+        INSERT INTO generated_content
+        (
+            profile_id,
+            platform,
+            content_type,
+            topic,
+            prompt,
+            generated_content
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (profile_id, platform, content_type, topic, prompt, content),
+    )
+
+    conn.commit()
+    conn.close()
+
+
+def load_generated_content(profile_id):
+
+    conn = sqlite3.connect("contentforge.db")
+
+    content = conn.execute(
+        """
+        SELECT *
+        FROM generated_content
+        WHERE profile_id = ?
+        ORDER BY created_at DESC
+        """,
+        (profile_id,),
+    ).fetchall()
+
+    conn.close()
+
+    return content
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -100,9 +179,55 @@ def profile():
     return render_template("profile.html", profiles=profiles)
 
 
-@app.route("/generate")
+@app.route("/generate", methods=["GET", "POST"])
 def generate():
-    return render_template("generate.html")
+
+    latest_profile = get_active_profile()
+
+    if not latest_profile:
+        return "Please create a profile first"
+
+    if request.method == "POST":
+        platform = request.form["platform"]
+        content_type = request.form["content_type"]
+        topic = request.form["topic"]
+
+        if not validate_platform(platform):
+            return "Invalid Platform"
+
+        if not validate_content_type(content_type):
+            return "Invalid Content Type"
+
+        prompt = build_prompt(
+            latest_profile[1], latest_profile[3], platform, content_type, topic
+        )
+
+        content = generate_content(prompt)
+
+        save_generated_content(
+            latest_profile[0], platform, content_type, topic, prompt, content
+        )
+
+        return render_template("generate.html", content=content, profile=latest_profile)
+
+    return render_template("generate.html", content=None, profile=latest_profile)
+
+
+@app.route("/history")
+def history():
+
+    profiles = load_profiles()
+
+    if not profiles:
+        return ...
+
+    latest_profile = profiles[0]
+
+    content_history = load_generated_content(latest_profile[0])
+
+    return render_template(
+        "history.html", content_history=content_history, profile=latest_profile
+    )
 
 
 if __name__ == "__main__":
