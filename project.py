@@ -182,60 +182,117 @@ def profile():
 @app.route("/generate", methods=["GET", "POST"])
 def generate():
 
-    latest_profile = get_active_profile()
+    profiles = load_profiles()
 
-    if not latest_profile:
+    if not profiles:
         return "Please create a profile first"
 
+    selected_profile_id = request.form.get("profile_id")
+
+    if selected_profile_id:
+        active_profile = next(
+            (profile for profile in profiles if profile[0] == int(selected_profile_id)),
+            profiles[0],
+        )
+    else:
+        active_profile = profiles[0]
+
     if request.method == "POST":
-        platform = request.form["platform"]
-        content_type = request.form["content_type"]
-        topic = request.form["topic"]
+        action = request.form.get("action")
 
-        if not validate_platform(platform):
-            return "Invalid Platform"
+        if action == "load_profile":
+            return render_template(
+                "generate.html",
+                profiles=profiles,
+                active_profile=active_profile,
+                content=None,
+            )
 
-        if not validate_content_type(content_type):
-            return "Invalid Content Type"
+        elif action == "generate":
+            platform = request.form["platform"]
+            content_type = request.form["content_type"]
+            goal_type = request.form["goal_type"]
+            topic = request.form["topic"]
 
-        prompt = build_prompt(
-            latest_profile[1], latest_profile[3], platform, content_type, topic
-        )
+            if goal_type == "Use Profile Default":
+                goal = active_profile[5]
+            else:
+                goal = goal_type
 
-        content = generate_content(
-            latest_profile[1],  # business_name
-            latest_profile[2],  # industry
-            latest_profile[3],  # target_audience
-            latest_profile[4],  # brand_voice
-            latest_profile[5],  # primary_goal
-            topic,
-            platform,
-            content_type,
-        )
+            if not validate_platform(platform):
+                return "Invalid Platform"
 
-        save_generated_content(
-            latest_profile[0], platform, content_type, topic, prompt, content
-        )
+            if not validate_content_type(content_type):
+                return "Invalid Content Type"
 
-        return render_template("generate.html", content=content, profile=latest_profile)
+            prompt = build_prompt(
+                active_profile[1],
+                active_profile[3],
+                platform,
+                content_type,
+                topic,
+            )
 
-    return render_template("generate.html", content=None, profile=latest_profile)
+            content = generate_content(
+                active_profile[1],
+                active_profile[2],
+                active_profile[3],
+                active_profile[4],
+                goal,
+                topic,
+                platform,
+                content_type,
+            )
+
+            save_generated_content(
+                active_profile[0],
+                platform,
+                content_type,
+                topic,
+                prompt,
+                content,
+            )
+
+            return render_template(
+                "generate.html",
+                profiles=profiles,
+                active_profile=active_profile,
+                content=content,
+            )
+
+    return render_template(
+        "generate.html",
+        profiles=profiles,
+        active_profile=active_profile,
+        content=None,
+    )
 
 
-@app.route("/history")
+@app.route("/history", methods=["GET", "POST"])
 def history():
 
     profiles = load_profiles()
 
     if not profiles:
-        return ...
+        return "Please create a profile first"
 
-    latest_profile = profiles[0]
+    selected_profile_id = request.form.get("profile_id")
 
-    content_history = load_generated_content(latest_profile[0])
+    if selected_profile_id:
+        active_profile = next(
+            (profile for profile in profiles if profile[0] == int(selected_profile_id)),
+            profiles[0],
+        )
+    else:
+        active_profile = profiles[0]
+
+    content_history = load_generated_content(active_profile[0])
 
     return render_template(
-        "history.html", content_history=content_history, profile=latest_profile
+        "history.html",
+        content_history=content_history,
+        profiles=profiles,
+        active_profile=active_profile,
     )
 
 

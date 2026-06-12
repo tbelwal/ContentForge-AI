@@ -4,30 +4,71 @@
 
 <h2>Content History</h2>
 
+<form method="post">
+
+    <div class="mb-3">
+
+        <label class="form-label">
+            Business Profile
+        </label>
+
+        <select
+            id="profile-select"
+            name="profile_id"
+            class="form-control">
+
+            {% for profile in profiles %}
+
+            <option
+                value="{{ profile[0] }}"
+                {% if profile[0] == active_profile[0] %}
+                selected
+                {% endif %}
+            >
+                {{ profile[1] }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <button
+        id="load-profile-btn"
+        type="submit"
+        class="btn btn-secondary mb-4">
+
+        Load Profile
+
+    </button>
+
+</form>
+
 <div class="card mb-4">
 
     <div class="card-body">
 
-        <h5>{{ profile[1] }}</h5>
+        <h5>{{ active_profile[1] }}</h5>
 
         <p>
             <strong>Industry:</strong>
-            {{ profile[2] }}
+            {{ active_profile[2] }}
         </p>
 
         <p>
             <strong>Audience:</strong>
-            {{ profile[3] }}
+            {{ active_profile[3] }}
         </p>
 
         <p>
             <strong>Voice:</strong>
-            {{ profile[4] }}
+            {{ active_profile[4] }}
         </p>
 
         <p>
             <strong>Goal:</strong>
-            {{ profile[5] }}
+            {{ active_profile[5] }}
         </p>
 
     </div>
@@ -71,5 +112,23 @@
     </div>
 
 {% endif %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const profileSelect = document.getElementById("profile-select");
+    const loadButton = document.getElementById("load-profile-btn");
+
+    profileSelect.addEventListener("change", function() {
+
+        loadButton.classList.remove("btn-secondary");
+        loadButton.classList.add("btn-primary");
+
+    });
+
+});
+
+</script>
 
 {% endblock %}

@@ -4,17 +4,91 @@
 
 <h2>Generate Content</h2>
 
-<div class="alert alert-info">
+<!-- Profile Selection Form -->
 
-    Generating content for:
+<form method="post">
 
-    <strong>{{ profile[1] }}</strong>
+    <div class="mb-3">
 
-    ({{ profile[2] }})
+        <label class="form-label">
+            Business Profile
+        </label>
+
+        <select
+            id="profile-select"
+            name="profile_id"
+            class="form-control">
+
+            {% for profile in profiles %}
+
+            <option
+                value="{{ profile[0] }}"
+                {% if profile[0] == active_profile[0] %}
+                selected
+                {% endif %}
+            >
+                {{ profile[1] }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <button
+        id="load-profile-btn"
+        type="submit"
+        name="action"
+        value="load_profile"
+        class="btn btn-secondary mb-4">
+
+        Load Profile
+
+    </button>
+
+</form>
+
+<!-- Active Profile Card -->
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        <h5>{{ active_profile[1] }}</h5>
+
+        <p>
+            <strong>Industry:</strong>
+            {{ active_profile[2] }}
+        </p>
+
+        <p>
+            <strong>Audience:</strong>
+            {{ active_profile[3] }}
+        </p>
+
+        <p>
+            <strong>Voice:</strong>
+            {{ active_profile[4] }}
+        </p>
+
+        <p>
+            <strong>Goal:</strong>
+            {{ active_profile[5] }}
+        </p>
+
+    </div>
 
 </div>
 
+<!-- Content Generation Form -->
+
 <form method="post">
+
+    <input
+        type="hidden"
+        name="profile_id"
+        value="{{ active_profile[0] }}">
 
     <div class="mb-3">
 
@@ -48,8 +122,28 @@
             <option>Educational</option>
             <option>Promotional</option>
             <option>Storytelling</option>
-            <option>Testimonial</option>
             <option>Tips</option>
+            <option>Testimonial</option>
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label class="form-label">
+            Goal Type
+        </label>
+
+        <select
+            name="goal_type"
+            class="form-control">
+
+            <option>{{ active_profile[5] }}</option>
+            <option>Lead Generation</option>
+            <option>Brand Awareness</option>
+            <option>Sales</option>
+            <option>Community Building</option>
 
         </select>
 
@@ -69,17 +163,19 @@
 
     </div>
 
-    <button class="btn btn-primary">
-        Generate
+    <button
+        type="submit"
+        name="action"
+        value="generate"
+        class="btn btn-primary">
+
+        Generate Content
+
     </button>
 
 </form>
 
 {% if content %}
-
-<hr>
-
-<h3>Generated Content</h3>
 
 <div class="card mt-4">
 
@@ -87,14 +183,30 @@
 
         <h4>Generated Content</h4>
 
-        <pre style="white-space: pre-wrap;">
-{{ content }}
-        </pre>
+        <pre style="white-space: pre-wrap;">{{ content }}</pre>
 
     </div>
 
 </div>
 
 {% endif %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const profileSelect = document.getElementById("profile-select");
+    const loadButton = document.getElementById("load-profile-btn");
+
+    profileSelect.addEventListener("change", function() {
+
+        loadButton.classList.remove("btn-secondary");
+        loadButton.classList.add("btn-primary");
+
+    });
+
+});
+
+</script>
 
 {% endblock %}
