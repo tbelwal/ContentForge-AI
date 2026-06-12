@@ -202,7 +202,16 @@ def generate():
             latest_profile[1], latest_profile[3], platform, content_type, topic
         )
 
-        content = generate_content(prompt)
+        content = generate_content(
+            latest_profile[1],  # business_name
+            latest_profile[2],  # industry
+            latest_profile[3],  # target_audience
+            latest_profile[4],  # brand_voice
+            latest_profile[5],  # primary_goal
+            topic,
+            platform,
+            content_type,
+        )
 
         save_generated_content(
             latest_profile[0], platform, content_type, topic, prompt, content
