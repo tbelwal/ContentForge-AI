@@ -1,21 +1,26 @@
-# Validate correct and allowed input for social media platform.
+"""Content generation utilities for social media post copy.
+
+This module provides validation helpers, prompt builders, and
+content template generators for a variety of social media post types.
+"""
+
+
 def validate_platform(platform):
+    """Return True if the requested social media platform is supported."""
 
     valid_platforms = ["Instagram", "Facebook", "LinkedIn", "X"]
-
     return platform in valid_platforms
 
 
-# Validate correct and allowed input for content type.
 def validate_content_type(content_type):
+    """Return True if the requested content type is supported."""
 
     valid_types = ["Educational", "Promotional", "Storytelling", "Testimonial", "Tips"]
-
     return content_type in valid_types
 
 
-# Content CTA definition
 def goal_cta(primary_goal):
+    """Return a call-to-action string based on the campaign goal."""
 
     ctas = {
         "Lead Generation": "Book a consultation today.",
@@ -24,11 +29,12 @@ def goal_cta(primary_goal):
         "Community Building": "Join our growing community.",
     }
 
+    # Provide a default CTA when the primary goal is not in the lookup.
     return ctas.get(primary_goal, "Learn more today.")
 
 
-# Prompt builder function
 def build_prompt(business_name, target_audience, platform, content_type, topic):
+    """Build a simple prompt string for generating social media copy."""
 
     return (
         f"Create a {content_type} post "
@@ -39,10 +45,10 @@ def build_prompt(business_name, target_audience, platform, content_type, topic):
     )
 
 
-# Type based content generator functions.
 def generate_educational_post(
     business_name, industry, target_audience, brand_voice, primary_goal, topic, platform
 ):
+    """Generate a template educational post for a social media platform."""
 
     return f"""
             Did you know {topic} can help {target_audience}
@@ -56,7 +62,7 @@ def generate_educational_post(
             participants stay engaged while achieving
             their goals.
 
-            Learn more today.
+            {goal_cta(primary_goal)}.
 
             #{topic.replace(" ", "")}
             #Education
@@ -67,6 +73,7 @@ def generate_educational_post(
 def generate_promotional_post(
     business_name, industry, target_audience, brand_voice, primary_goal, topic, platform
 ):
+    """Generate a promotional social media post for a business."""
 
     return f"""
             Looking for support with {topic}?
@@ -89,6 +96,7 @@ def generate_promotional_post(
 def generate_storytelling_post(
     business_name, industry, target_audience, brand_voice, primary_goal, topic, platform
 ):
+    """Generate a storytelling post that highlights the brand narrative."""
 
     return f"""
             Looking for support with {topic}?
@@ -111,6 +119,7 @@ def generate_storytelling_post(
 def generate_tips_post(
     business_name, industry, target_audience, brand_voice, primary_goal, topic, platform
 ):
+    """Generate a quick tips post with helpful advice and CTA."""
 
     return f"""
             3 Quick Tips About {topic}
@@ -130,6 +139,7 @@ def generate_tips_post(
 def generate_testimonial_post(
     business_name, industry, target_audience, brand_voice, primary_goal, topic, platform
 ):
+    """Generate a testimonial-style social media post."""
 
     return f"""
             "What an amazing experience!"
@@ -145,7 +155,6 @@ def generate_testimonial_post(
             """
 
 
-# Call content generators based on content type.
 def generate_content(
     business_name,
     industry,
@@ -156,6 +165,7 @@ def generate_content(
     platform,
     content_type,
 ):
+    """Dispatch content generation to the appropriate template function."""
 
     if content_type == "Educational":
         return generate_educational_post(
@@ -212,4 +222,5 @@ def generate_content(
             platform,
         )
 
+    # Return a fallback message when an unsupported content type is provided.
     return "Unsupported content type"

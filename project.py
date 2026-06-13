@@ -1,3 +1,9 @@
+"""Flask application for ContentForge social media content generation.
+
+This module initializes the SQLite database, handles profile management,
+creates generated content entries, and serves the main Flask routes.
+"""
+
 from flask import Flask, render_template, request, redirect
 import sqlite3
 from services.content_generator import (
@@ -11,10 +17,12 @@ app = Flask(__name__)
 
 
 def main():
+    """Entry point placeholder for integration or scripting."""
     pass
 
 
-# Database initialisation
+# Database initialization
+# Creates the profiles and generated_content tables if they do not exist.
 def init_db():
 
     conn = sqlite3.connect("contentforge.db")
@@ -61,11 +69,10 @@ def init_db():
     conn.close()
 
 
-# Save business profile to DB Function
 def save_profile(business_name, industry, target_audience, brand_voice, primary_goal):
+    """Persist a new business profile to the database."""
 
     conn = sqlite3.connect("contentforge.db")
-
     conn.execute(
         """
         INSERT INTO profiles
@@ -84,8 +91,8 @@ def save_profile(business_name, industry, target_audience, brand_voice, primary_
     conn.close()
 
 
-# Load business profile from DB
 def load_profiles():
+    """Return all saved profiles ordered from newest to oldest."""
 
     conn = sqlite3.connect("contentforge.db")
 
@@ -102,7 +109,8 @@ def load_profiles():
     return profiles
 
 
-def get_active_profile():  # Get the active profile from the DB
+def get_active_profile():
+    """Return the most recently created profile, or None if none exist."""
 
     profiles = load_profiles()
 
@@ -113,6 +121,7 @@ def get_active_profile():  # Get the active profile from the DB
 
 
 def save_generated_content(profile_id, platform, content_type, topic, prompt, content):
+    """Store generated content output tied to a profile."""
 
     conn = sqlite3.connect("contentforge.db")
 
@@ -137,6 +146,7 @@ def save_generated_content(profile_id, platform, content_type, topic, prompt, co
 
 
 def load_generated_content(profile_id):
+    """Retrieve the history of generated content for a given profile."""
 
     conn = sqlite3.connect("contentforge.db")
 
@@ -157,11 +167,13 @@ def load_generated_content(profile_id):
 
 @app.route("/")
 def index():
+    """Render the home page."""
     return render_template("index.html")
 
 
 @app.route("/profile", methods=["GET", "POST"])
 def profile():
+    """Handle profile creation and display saved business profiles."""
 
     if request.method == "POST":
         save_profile(
@@ -181,6 +193,7 @@ def profile():
 
 @app.route("/generate", methods=["GET", "POST"])
 def generate():
+    """Render the content generation page and process generation requests."""
 
     profiles = load_profiles()
 
@@ -201,6 +214,7 @@ def generate():
         action = request.form.get("action")
 
         if action == "load_profile":
+            # Render the page with the selected profile loaded.
             return render_template(
                 "generate.html",
                 profiles=profiles,
@@ -214,6 +228,7 @@ def generate():
             goal_type = request.form["goal_type"]
             topic = request.form["topic"]
 
+            # Use the profile default goal when requested.
             if goal_type == "Use Profile Default":
                 goal = active_profile[5]
             else:
@@ -225,6 +240,7 @@ def generate():
             if not validate_content_type(content_type):
                 return "Invalid Content Type"
 
+            # Build a prompt and generate content text.
             prompt = build_prompt(
                 active_profile[1],
                 active_profile[3],
@@ -270,6 +286,7 @@ def generate():
 
 @app.route("/history", methods=["GET", "POST"])
 def history():
+    """Render the generated content history for the selected profile."""
 
     profiles = load_profiles()
 
@@ -297,5 +314,6 @@ def history():
 
 
 if __name__ == "__main__":
+    # Ensure the database schema is created before starting the app.
     init_db()
     app.run(debug=True)

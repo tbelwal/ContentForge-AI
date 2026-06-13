@@ -5,7 +5,7 @@
 <h2>Generate Content</h2>
 
 <!-- Profile Selection Form -->
-
+<!-- Allows the user to choose a saved business profile for content generation. -->
 <form method="post">
 
     <div class="mb-3">
@@ -50,7 +50,7 @@
 </form>
 
 <!-- Active Profile Card -->
-
+<!-- Shows details for the profile that will be used during generation. -->
 <div class="card mb-4">
 
     <div class="card-body">
@@ -82,7 +82,7 @@
 </div>
 
 <!-- Content Generation Form -->
-
+<!-- Collects platform, type, goal, and topic values for the generated post. -->
 <form method="post">
 
     <input
@@ -147,6 +147,7 @@
 
         </select>
 
+        <!-- The first goal option reflects the current profile's default goal. -->
     </div>
 
     <div class="mb-3">
@@ -177,6 +178,7 @@
 
 {% if content %}
 
+<!-- Display the generated content when it exists. -->
 <div class="card mt-4">
 
     <div class="card-body">
@@ -193,6 +195,7 @@
 
 <script>
 
+<!-- Update the load button styling when a different profile is selected. -->
 document.addEventListener("DOMContentLoaded", function() {
 
     const profileSelect = document.getElementById("profile-select");
