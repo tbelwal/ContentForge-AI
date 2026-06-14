@@ -13,6 +13,9 @@ from services.content_generator import (
     generate_content,
 )
 
+# from services.openai_generator import generate_ai_content
+from services.gemini_generator import generate_gemini_content
+
 app = Flask(__name__)
 
 
@@ -56,6 +59,8 @@ def init_db():
         content_type TEXT NOT NULL,
 
         topic TEXT NOT NULL,
+                 
+        generation_method TEXT NOT NULL,
 
         prompt TEXT NOT NULL,
 
@@ -120,7 +125,15 @@ def get_active_profile():
     return profiles[0]
 
 
-def save_generated_content(profile_id, platform, content_type, topic, prompt, content):
+def save_generated_content(
+    profile_id,
+    platform,
+    content_type,
+    topic,
+    prompt,
+    content,
+    generation_method,
+):
     """Store generated content output tied to a profile."""
 
     conn = sqlite3.connect("contentforge.db")
@@ -134,11 +147,20 @@ def save_generated_content(profile_id, platform, content_type, topic, prompt, co
             content_type,
             topic,
             prompt,
-            generated_content
+            generated_content,
+            generation_method
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (profile_id, platform, content_type, topic, prompt, content),
+        (
+            profile_id,
+            platform,
+            content_type,
+            topic,
+            prompt,
+            content,
+            generation_method,
+        ),
     )
 
     conn.commit()
@@ -200,6 +222,7 @@ def generate():
     if not profiles:
         return "Please create a profile first"
 
+    # Determine active profile
     selected_profile_id = request.form.get("profile_id")
 
     if selected_profile_id:
@@ -213,8 +236,8 @@ def generate():
     if request.method == "POST":
         action = request.form.get("action")
 
+        # Load selected profile
         if action == "load_profile":
-            # Render the page with the selected profile loaded.
             return render_template(
                 "generate.html",
                 profiles=profiles,
@@ -222,51 +245,73 @@ def generate():
                 content=None,
             )
 
+        # Generate content
         elif action == "generate":
             platform = request.form["platform"]
             content_type = request.form["content_type"]
             goal_type = request.form["goal_type"]
+            generation_method = request.form["generation_method"]
             topic = request.form["topic"]
 
-            # Use the profile default goal when requested.
+            # Use profile goal if requested
             if goal_type == "Use Profile Default":
                 goal = active_profile[5]
             else:
                 goal = goal_type
 
+            # Validation
             if not validate_platform(platform):
                 return "Invalid Platform"
 
             if not validate_content_type(content_type):
                 return "Invalid Content Type"
 
-            # Build a prompt and generate content text.
+            # Build prompt
             prompt = build_prompt(
-                active_profile[1],
-                active_profile[3],
+                active_profile[1],  # business_name
+                active_profile[3],  # target_audience
                 platform,
                 content_type,
                 topic,
             )
 
-            content = generate_content(
-                active_profile[1],
-                active_profile[2],
-                active_profile[3],
-                active_profile[4],
-                goal,
-                topic,
-                platform,
-                content_type,
-            )
+            # Generate content
+            if generation_method == "Template":
+                content = generate_content(
+                    active_profile[1],  # business_name
+                    active_profile[2],  # industry
+                    active_profile[3],  # target_audience
+                    active_profile[4],  # brand_voice
+                    goal,
+                    topic,
+                    platform,
+                    content_type,
+                )
 
+            elif generation_method == "Gemini":
+                content = generate_gemini_content(
+                    active_profile[1],
+                    active_profile[2],
+                    active_profile[3],
+                    active_profile[4],
+                    goal,
+                    topic,
+                    platform,
+                    content_type,
+                )
+
+            else:
+                return "Invalid Generation Method"
+
+            # Save generated content
             save_generated_content(
-                active_profile[0],
+                active_profile[0],  # profile id
                 platform,
                 content_type,
                 topic,
                 prompt,
                 content,
+                generation_method,
             )
 
             return render_template(

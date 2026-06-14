@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 contentforge.db
+.env
+hello.py

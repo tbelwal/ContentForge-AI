@@ -85,6 +85,16 @@
 
             <h5>{{ item[4] }}</h5>
 
+            {% if item[5] == "Gemini" %}
+                <span class="badge bg-success mb-2">
+                    Gemini
+                </span>
+            {% else %}
+                <span class="badge bg-secondary mb-2">
+                    Template
+                </span>
+            {% endif %}            
+
             <p>
                 <strong>{{ item[3] }}</strong>
                 •
@@ -92,11 +102,11 @@
             </p>
 
             <p>
-                {{ item[6] }}
+                {{ item[7] }}
             </p>
 
             <small class="text-muted">
-                Generated on {{ item[7] }}
+                Generated on {{ item[8] }}
             </small>
 
         </div>
